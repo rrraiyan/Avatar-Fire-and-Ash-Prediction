@@ -12,7 +12,7 @@ A Jupyter project that forecast the first-week (first 7 days) US domestic gross 
 | Actual, 19-25 Dec 2025, 3,800 theaters ([The Numbers](https://www.the-numbers.com/movie/Avatar-Fire-and-Ash-(2025))) | $153,827,123 |
 | Difference | +$27,842,663 (18.1% high) |
 
-The actual figure excludes a separate preview gross on 18 December. Because the theater count was not known in advance, the notebook ran several theater-count scenarios; the one above matches the count the film opened on.
+The actual figure excludes a separate preview gross on 18 December. Because the theater count was not known in advance, the notebook ran several theater-count scenarios; the one above matches the count the film opened on. The notebook's pre-release base case assumed 4,000 theaters and forecast $213,949,092, 39.1% above the actual.
 
 Without the uplift step, the EBM on its own predicted $102,929,512 (33.1% low). Multiplying by the full *Way of Water* ratio of 2.3533 would have given $242.2M (57.5% high). The notebook kept 75% of that ratio, which landed at 18.1% high.
 
