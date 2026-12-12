@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Written by a notebook run
+catboost_info/
+Avatar Fire & Ash Prediction Model/modeling_avatar_final_dataset.csv
+
+# CI smoke-run output
+_ci/

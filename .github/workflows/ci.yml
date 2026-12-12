@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    name: Smoke run (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU PyTorch (Linux and Windows)
+        if: runner.os != 'macOS'
+        run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Import check
+        run: python -c "import tabpfn, interpret, sklearn, lightgbm, catboost, xgboost, optuna, shap; print('imports ok')"
+
+      - name: Run notebook without cells tagged slow
+        working-directory: "Avatar Fire & Ash Prediction Model"
+        run: |
+          # Remove saved outputs so the check below reads files written by this run.
+          rm -f final_ebm_avatar/*.json final_ebm_avatar/ebm_final.joblib
+          jupyter nbconvert --to notebook --execute \
+            --TagRemovePreprocessor.enabled=True \
+            --TagRemovePreprocessor.remove_cell_tags=slow \
+            --ExecutePreprocessor.kernel_name=python3 \
+            --ExecutePreprocessor.timeout=900 \
+            --output-dir ../_ci Avatar_3_Prediction_Model.ipynb
+
+      - name: Check forecast against committed values
+        working-directory: "Avatar Fire & Ash Prediction Model"
+        run: |
+          python - <<'PY'
+          import json
+          pred = json.load(open("final_ebm_avatar/avatar3_prediction.json"))
+          by_theaters = {s["theater_count"]: s["final_dollars"] for s in pred["scenarios"]}
+          checks = {
+              "base case (4,000 theaters)": (pred["base_case_prediction"], 213_949_092),
+              "3,800 theaters": (by_theaters[3800], 181_669_786),
+          }
+          for name, (value, expected) in checks.items():
+              print(f"{name}: ${value:,.2f} (expected ${expected:,})")
+              assert abs(value - expected) / expected < 0.001, f"{name} differs from expected by more than 0.1%"
+          PY

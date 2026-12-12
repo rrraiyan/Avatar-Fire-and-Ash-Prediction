@@ -1,0 +1,30 @@
+# Python 3.12. Versions tested together on Windows (CPU).
+#
+# PyTorch is required by TabPFN. On Windows and Linux, install the CPU build
+# first so pip does not pull the much larger CUDA build:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+# On macOS the default PyPI build is fine (installed by the line below).
+torch==2.15.0
+
+# Modelling
+tabpfn==2.1.3          # newer releases break on import with this scikit-learn or require a Prior Labs login
+scikit-learn==1.6.1
+interpret==0.7.8
+lightgbm==4.7.0
+catboost==1.2.10
+xgboost==3.4.1
+optuna==5.1.0
+shap==0.54.1
+scipy==1.18.1
+joblib==1.6.0
+
+# Data and plotting
+pandas==2.3.3
+numpy==2.5.5
+seaborn==0.13.2
+matplotlib==3.11.2
+
+# Running the notebook
+jupyter==1.1.1
+nbconvert==7.18.0
+ipykernel==7.4.0

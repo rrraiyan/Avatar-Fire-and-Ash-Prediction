@@ -1,105 +1,216 @@
-# **Executive Summary**
-This project deploys a production-grade machine learning pipeline to forecast the domestic opening of Avatar: Fire and Ash, utilizing a curated dataset of over 5000 movies to capture post-pandemic market dynamics. To ensure algorithmic robustness, 11 diverse regression architectures, ranging from standard Linear Regression to advanced Gradient Boosting, was benchmarked, and Caruana Hill Climbing was also applied to evaluate potential ensemble benefits. This exhaustive, data-driven selection process ultimately identified the **Explainable Boosting Machine (EBM)** as the champion model, which was further enhanced with a custom **Bias Correction** and **Damping layer** to accurately quantify the statistical "Black Swan" properties inherent to the James Cameron franchise.
+# Avatar: Fire and Ash first-week box office forecast
 
-# **Features & Data Dictionary**
-The final dataset consists of **point-in-time metrics**, meaning all historical data (director history, cast averages, franchise stats) is calculated strictly using data available before the target movie's release date to prevent data leakage.
-**1. Movie Metadata (_movie)**
-Core attributes and competitive context for the specific film.
+A Jupyter project that forecast the first-week (first 7 days) US domestic gross of *Avatar: Fire and Ash* before its 19 December 2025 release. It trains an Explainable Boosting Machine (EBM) on 5,478 earlier films and then corrects the result with a franchise uplift measured on *Avatar: The Way of Water*.
 
-**Feature	Description**
-title_movie:	The official title of the film.
-original_language_movie:	The original language code (e.g., 'en', 'es').
-genres_movie:	Pipe-separated string of genres associated with the film.
-genre_count_movie:	Total number of genres assigned to the film.
-production_countries_movie:	Pipe-separated string of countries involved in production.
-country_count_movie:	Total number of production countries.
-is_us_film_movie:	Binary flag (1/0) indicating if the USA is a production country.
-mpaa_rating_movie:	US certification rating (e.g., PG-13, R).
-is_based_on_source_movie:	Binary flag (1/0) indicating adaptation (book, comic, true story) based on keyword analysis.
-num_competing_movies_movie:	Count of other major movies released within a ±3 day window of this film.
-release_date_movie:	The specific release date (YYYY-MM-DD).
-budget_adjusted_movie/ budget_raw_movie:	The production budget.
-budget_class_movie:	Categorical bucket (mid, high, mega) based on the unadjusted budget.
-revenue_opening_weekend_adjusted_movie/ revenue_opening_weekend_raw_movie (Target/Feature): Opening weekend box office gross.
-revenue_first_week_adjusted_movie/ revenue_first_week_adjusted_movie	(Target): First-week box office gross (1st 7 days).
-opening_theater_count_movie:	Number of theaters the movie played in during its opening weekend.
-runtime_minutes_movie:	Total duration of the film in minutes.
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-**2. Franchise History (_franchise)**
-Historical performance metrics of the intellectual property (IP).
+## Forecast vs actual
 
-**Feature	Description**
-is_franchise_franchise:	Binary flag (1/0) if the movie belongs to a collection or is a sequel.
-is_shared_universe_franchise:	Binary flag (1/0) for major cinematic universes (MCU, DCEU, MonsterVerse, etc.).
-franchise_prior_movies_count_franchise:	Number of preceding movies in this specific collection.
-years_since_last_franchise_film_franchise:	Years elapsed since the release of the most recent franchise installment.
-franchise_avg_prior_first_week_adj_franchise:	Average inflation-adjusted first-week gross of all prior franchise films.
-franchise_max_prior_first_week_adj_franchise:	The highest inflation-adjusted first-week gross achieved by a prior film.
-franchise_last_film_first_week_adj_franchise:	The inflation-adjusted first-week gross of the immediate predecessor.
-franchise_avg_prior_budget_adj_franchise:	Average inflation-adjusted budget of all prior franchise films.
+| | First-week US domestic gross |
+| :--- | ---: |
+| Forecast (3,800 theaters) | $181,669,786 |
+| Actual, 19-25 Dec 2025, 3,800 theaters ([The Numbers](https://www.the-numbers.com/movie/Avatar-Fire-and-Ash-(2025))) | $153,827,123 |
+| Difference | +$27,842,663 (18.1% high) |
 
-(Note: Similar Avg/Max/Last/Sum stats exist for Opening Weekend revenue as well).
+The actual figure excludes a separate preview gross on 18 December. Because the theater count was not known in advance, the notebook ran several theater-count scenarios; the one above matches the count the film opened on.
 
-**3. Director Profile (_director)**
-Track record of the primary director at the time of release.
+Without the uplift step, the EBM on its own predicted $102,929,512 (33.1% low). Multiplying by the full *Way of Water* ratio of 2.3533 would have given $242.2M (57.5% high). The notebook kept 75% of that ratio, which landed at 18.1% high.
 
-**Feature	Description**
-total_films_before_director:	Count of feature films directed prior to this one.
-years_active_director:	Years between the director's first film and the current film.
-years_since_last_film_director:	Gap (in years) since the director's last release.
-avg_runtime_L10_director:	Average runtime of the director's last 10 films.
-director_avg_prior_budget_adj_director:	Average inflation-adjusted budget of the director's prior filmography.
-director_budget_coverage_pct_director:	Percentage of the director's prior films that had valid budget data.
-director_prior_franchise_films_director:	Count of prior films this director helmed within this specific franchise.
-top_3_genres_director:	The 3 genres the director works in most frequently.
+## What the project does
 
-**4. Cast Power (_cast)**
-Aggregated metrics for the top 5 billed actors in the movie.
+- **Dataset.** A builder notebook pulls film data from the TMDB API and box office figures from Box Office Mojo, and computes point-in-time features (franchise, director, cast, studio and release-date history using only data available before each release). The committed dataset has 12,055 films released 2000-2025; 5,478 remain after filtering and are used for training.
+- **Model comparison.** 11 regression models (from a mean baseline and Ridge up to LightGBM, CatBoost, XGBoost, TabPFN and EBM) were scored two ways: blocked walk-forward cross-validation from 2016 to September 2025, and a holdout of the 76 most recent films (July-December 2025). A Caruana hill-climbing ensemble was also tested.
+- **Why EBM.** It had the lowest error on the holdout, the window closest to the release, and it is interpretable: each feature's contribution can be plotted. In walk-forward cross-validation it ranked sixth, behind LightGBM.
+- **Era weighting.** Training rows are weighted by recency with a 72-month half-life, and model selection weights post-2023 errors at 60%, so post-pandemic films count more.
+- **Franchise gap.** *The Way of Water* was held out of training. The model predicted $84,001,087 for its first week against an actual $197,681,686, a ratio of 2.3533.
+- **Damped uplift.** The forecast applies 75% of that ratio (about 1.765x). The reasoning: the ratio comes from one film, and *The Way of Water* followed a 13-year gap while *Fire and Ash* followed a 3-year one.
 
-**Feature	Description**
-total_cast_size_cast:	Total number of credited actors.
-avg_years_active_cast:	Average career length (in years) of the top 5 actors.
-avg_films_per_actor_cast:	Average number of prior credits across the top 5 actors.
-avg_budget_L10_cast:	Average budget of the last 10 films derived from the top 5 actors' filmographies (Star Power proxy).
-avg_costar_affinity_cast:	Measures how frequently the top 5 actors have worked with each other previously (Chemistry score).
-actors_worked_with_director_cast:	Count of top 5 actors who have previously worked with the current director.
-total_films_with_director_cast:	Total count of collaborations between the top 5 actors and the director.
-returning_franchise_actors_cast:	Count of top 5 actors who appeared in previous installments of this franchise.
-avg_genre_fit_cast:	A score representing how well the actors' past top genres align with the current movie's genres.
-vfx_crew_count_cast:	Number of crew members credited under "Visual Effects" (Proxy for spectacle/CGI intensity).
+| Model | Holdout RMSE (76 films, Jul-Dec 2025) | Walk-forward CV RMSE (2016 to Sep 2025, era-weighted) |
+| :--- | ---: | ---: |
+| EBM | $17,805,579 | $27,190,358 |
+| Ridge | $17,943,915 | $34,976,803 |
+| LightGBM | $22,270,884 | $23,946,869 |
+| Caruana ensemble | $20,682,349 | $22,956,573 |
+| Dummy (mean) | $39,000,195 | $42,556,985 |
 
+These scores come from the committed notebook outputs (cells 40 and 41), before Optuna tuning. The final EBM was then tuned with Optuna and refit on all 5,478 films; its settings are in `final_ebm_avatar/model_metadata.json`.
 
-**5. Production & Studio (_prod)**
-Studio strength and production history.
+## Quickstart
 
-**Feature	Description**
-prod_num_companies_prod:	Total number of production companies involved.
-lead_company_prod:	Name of the primary production studio (e.g., "Warner Bros. Pictures").
-prod_has_major_company_prod	Binary: flag (1/0) if a "Big 5" studio or major mini-major is involved.
-prod_is_rebranded_studio_prod	Binary: flag (1/0) indicating if studio inheritance logic was applied (e.g., Fox → Disney).
-prod_num_prior_films_lead_prod:	Total number of films produced by the lead studio prior to this release.
-prod_avg_movies_per_year_prod:	Average annual output of the involved production companies.
-prod_director_collab_count_total_prod:	Total number of times these studios have previously worked with this director.
-prod_prior_films_in_this_franchise_total_prod:	Number of prior films in this franchise produced by these specific studios.
-prod_has_prior_in_genre_prod:	Binary flag (1/0) if the studios have prior experience producing this genre.
+You need Python 3.12. The model notebook needs no API key, because the dataset is committed.
 
+Windows (PowerShell):
 
-**6. Release Timing (_date)**
-Calendar features derived from the release date.
+```powershell
+git clone https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction.git
+cd Avatar-Fire-and-Ash-Prediction
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+cd "Avatar Fire & Ash Prediction Model"
+jupyter notebook Avatar_3_Prediction_Model.ipynb
+```
 
-Feature	Description
-year_date:	Release year.
-quarter_date:	Release quarter (1–4).
-month_date:	Release month (1–12).
-day_of_week_date:	Day of the week (0=Monday, 6=Sunday).
-is_weekend_date:	Binary flag (1/0) if release is Fri/Sat/Sun.
-is_summer_season_date:	Binary flag (1/0) for May–August releases.
-is_holiday_season_date:	Binary flag (1/0) for November–December releases.
-is_holiday_release_date:	Binary flag (1/0) if released within ±7 days of a major US holiday.
-is_pandemic_release_date:	Binary flag (1/0) for releases during the core COVID period (2020–2022).
+macOS / Linux:
 
-# **Methodology **
-To address the limitations of standard regression architectures, which statistically favor "regression to the mean" and systematically underpredict "Black Swan" anomalies like the Avatar franchise, this project utilizes a **hybrid forecasting framework**. The Explainable Boosting Machine (EBM) base model is augmented with a **Post-Hoc Bias Correction layer**, utilizing Avatar: The Way of Water as an out-of-sample proxy to quantify the franchise's latent "alpha", which is the specific margin by which this franchise's films outperform observable feature vectors. However, assuming an identical repetition of this performance anomaly introduces significant Recency Bias. To mitigate this, the model employs a Shrinkage Effect (Damping Factor, lambda=0.75) on the calculated uplift ratio. This 75% retention is contextually justified to account for Franchise Decay, the historical tendency for third installments to exhibit revenue stabilization or slight attrition relative to the extreme hype-cycle of a long-awaited sequel (e.g., the 13-year gap for Avatar 2 vs. the 3-year gap for Avatar 3). This calibration ensures the final forecast is statistically robust, conservative, and insulated against overfitting to a single data point.
+```bash
+git clone https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction.git
+cd Avatar-Fire-and-Ash-Prediction
+python3.12 -m venv .venv
+source .venv/bin/activate
+# Linux only: install the CPU build of PyTorch first (skip this line on macOS)
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+cd "Avatar Fire & Ash Prediction Model"
+jupyter notebook Avatar_3_Prediction_Model.ipynb
+```
 
-# **Forecast Results & Scenario Analysis**
-To ensure robust forecasting against release variance, a sensitivity analysis regarding theater saturation levels was conducted. The primary Base Case, assuming a standard industry-wide release of **4,000 theaters**, yields a forecasted domestic opening of **$213,949,092**. This projection is bracketed by a conservative estimate of **$181.7M** (at a constrained 3,800 screens) and an optimistic upper bound of **$233.5M** (at 4,100 screens). Ultimately, the model converges on the $200M+ range, indicating that Avatar: Fire and Ash is positioned to secure a massive debut that outperforms its predecessor's initial performance, driven by compounding cultural momentum and the standardized "Uplift" calibration.
+Start Jupyter from inside `Avatar Fire & Ash Prediction Model/`, because the notebook reads `avatar_prediction_dataset.csv` from the working directory, then run all cells. A full run includes cross-validation and Optuna tuning, so it can take a while on a CPU. TabPFN on a CPU needs several GB of free memory; if it runs out, those cells log the error and continue without TabPFN. A run overwrites the files in `final_ebm_avatar/` and writes `modeling_avatar_final_dataset.csv`; `git checkout -- .` restores the committed files.
+
+### Quick check
+
+The long cells (35, 40, 41, 43, 44 and 45) are tagged `slow`. This skips them, trains the final EBM with the tuned settings and writes the forecast, in about a minute:
+
+```bash
+cd "Avatar Fire & Ash Prediction Model"
+jupyter nbconvert --to notebook --execute --TagRemovePreprocessor.enabled=True --TagRemovePreprocessor.remove_cell_tags=slow --ExecutePreprocessor.kernel_name=python3 --ExecutePreprocessor.timeout=900 --output-dir ../_ci Avatar_3_Prediction_Model.ipynb
+python -c "import json; print([s['final_dollars'] for s in json.load(open('final_ebm_avatar/avatar3_prediction.json'))['scenarios'] if s['theater_count'] == 3800])"
+```
+
+It should print `[181669786.06...]`. The CI workflow in `.github/workflows/ci.yml` runs the same steps on Linux, Windows and macOS.
+
+## Project structure
+
+```
+Avatar_3 _Prediction_Dataset_Builder.ipynb   builds the dataset (optional, needs a TMDB API key)
+Avatar Fire & Ash Prediction Model/
+    Avatar_3_Prediction_Model.ipynb          EDA, model comparison, tuning, forecast
+    avatar_prediction_dataset.csv            12,055 films released 2000-2025 (builder output)
+    final_ebm_avatar/                        saved EBM, metadata, uplift ratio and forecast
+requirements.txt
+```
+
+The builder notebook is only needed to refresh the data. It reads a TMDB API key from the `TMDB_API_KEY` environment variable and also needs `requests`, `beautifulsoup4`, `cloudscraper`, `pandas-datareader` and `holidays`, which are not in `requirements.txt`.
+
+## Limitations
+
+- The uplift rests on a single film, and the 0.75 damping factor is a judgment call rather than a fitted value.
+- Theater count is an input the forecaster has to guess; across the notebook's 3,800 to 4,100 theater scenarios the forecast moves by about $52M.
+- Movie metadata comes from TMDB and box office figures from Box Office Mojo; both have their own terms of use.
+
+<details>
+<summary>Feature dictionary</summary>
+
+All features are point-in-time: director history, cast averages and franchise statistics use only data available before each film's release date, to prevent leakage.
+
+#### 1. Movie metadata (`_movie`)
+
+Core attributes and competitive context for the film.
+
+| Feature | Description |
+| :--- | :--- |
+| `title_movie` | Official title of the film. |
+| `original_language_movie` | Original language code (e.g. `en`, `es`). |
+| `genres_movie` | Pipe-separated genres. |
+| `genre_count_movie` | Number of genres. |
+| `production_countries_movie` | Pipe-separated production countries. |
+| `country_count_movie` | Number of production countries. |
+| `is_us_film_movie` | 1 if the USA is a production country. |
+| `mpaa_rating_movie` | US certification (e.g. PG-13, R). |
+| `is_based_on_source_movie` | 1 if adapted from a book, comic or true story, based on keyword analysis. |
+| `num_competing_movies_movie` | Other major films released within ±3 days. |
+| `release_date_movie` | Release date (YYYY-MM-DD). |
+| `budget_adjusted_movie` / `budget_raw_movie` | Production budget (inflation-adjusted / nominal). |
+| `budget_class_movie` | Budget bucket (mid, high, mega) based on the unadjusted budget. |
+| `revenue_opening_weekend_adjusted_movie` / `revenue_opening_weekend_raw_movie` | Opening-weekend gross. |
+| `revenue_first_week_adjusted_movie` / `revenue_first_week_raw_movie` | First-week gross (first 7 days). `revenue_first_week_raw_movie` is the target. |
+| `opening_theater_count_movie` | Theaters on opening weekend. |
+| `runtime_minutes_movie` | Runtime in minutes. |
+
+#### 2. Franchise history (`_franchise`)
+
+Performance of earlier films in the same franchise.
+
+| Feature | Description |
+| :--- | :--- |
+| `is_franchise_franchise` | 1 if the film belongs to a collection or is a sequel. |
+| `is_shared_universe_franchise` | 1 for major cinematic universes (MCU, DCEU, MonsterVerse, etc.). |
+| `franchise_prior_movies_count_franchise` | Number of earlier films in the collection. |
+| `years_since_last_franchise_film_franchise` | Years since the previous installment. |
+| `franchise_avg_prior_first_week_adj_franchise` | Average inflation-adjusted first-week gross of earlier films. |
+| `franchise_max_prior_first_week_adj_franchise` | Highest inflation-adjusted first-week gross of an earlier film. |
+| `franchise_last_film_first_week_adj_franchise` | Inflation-adjusted first-week gross of the previous film. |
+| `franchise_avg_prior_budget_adj_franchise` | Average inflation-adjusted budget of earlier films. |
+
+Similar average, max, last and sum statistics exist for opening-weekend revenue.
+
+#### 3. Director profile (`_director`)
+
+The primary director's record at the time of release.
+
+| Feature | Description |
+| :--- | :--- |
+| `total_films_before_director` | Feature films directed before this one. |
+| `years_active_director` | Years between the director's first film and this one. |
+| `years_since_last_film_director` | Years since the director's last release. |
+| `avg_runtime_L10_director` | Average runtime of the director's last 10 films. |
+| `director_avg_prior_budget_adj_director` | Average inflation-adjusted budget of earlier films. |
+| `director_budget_coverage_pct_director` | Share of earlier films with budget data. |
+| `director_prior_franchise_films_director` | Earlier films the director made in this franchise. |
+| `top_3_genres_director` | The director's 3 most frequent genres. |
+
+#### 4. Cast (`_cast`)
+
+Aggregates over the top 5 billed actors.
+
+| Feature | Description |
+| :--- | :--- |
+| `total_cast_size_cast` | Number of credited actors. |
+| `avg_years_active_cast` | Average career length of the top 5 actors. |
+| `avg_films_per_actor_cast` | Average number of earlier credits. |
+| `avg_budget_L10_cast` | Average budget of the actors' last 10 films (star-power proxy). |
+| `avg_costar_affinity_cast` | How often the top 5 have worked together before. |
+| `actors_worked_with_director_cast` | Top 5 actors who have worked with this director before. |
+| `total_films_with_director_cast` | Total earlier collaborations between the top 5 and the director. |
+| `returning_franchise_actors_cast` | Top 5 actors who appeared in earlier installments. |
+| `avg_genre_fit_cast` | How well the actors' usual genres match this film's genres. |
+| `vfx_crew_count_cast` | Crew credited under Visual Effects (proxy for spectacle). |
+
+#### 5. Production and studio (`_prod`)
+
+| Feature | Description |
+| :--- | :--- |
+| `prod_num_companies_prod` | Number of production companies. |
+| `lead_company_prod` | Primary production studio (e.g. Warner Bros. Pictures). |
+| `prod_has_major_company_prod` | 1 if a Big 5 studio or major mini-major is involved. |
+| `prod_is_rebranded_studio_prod` | 1 if studio inheritance logic was applied (e.g. Fox to Disney). |
+| `prod_num_prior_films_lead_prod` | Films the lead studio produced before this one. |
+| `prod_avg_movies_per_year_prod` | Average yearly output of the companies involved. |
+| `prod_director_collab_count_total_prod` | Earlier collaborations between these studios and the director. |
+| `prod_prior_films_in_this_franchise_total_prod` | Earlier films in this franchise from these studios. |
+| `prod_has_prior_in_genre_prod` | 1 if the studios have produced this genre before. |
+
+#### 6. Release timing (`_date`)
+
+| Feature | Description |
+| :--- | :--- |
+| `year_date` | Release year. |
+| `quarter_date` | Release quarter (1-4). |
+| `month_date` | Release month (1-12). |
+| `day_of_week_date` | Day of week (0 = Monday, 6 = Sunday). |
+| `is_weekend_date` | 1 if released Friday, Saturday or Sunday. |
+| `is_summer_season_date` | 1 for May-August releases. |
+| `is_holiday_season_date` | 1 for November-December releases. |
+| `is_holiday_release_date` | 1 if released within ±7 days of a major US holiday. |
+| `is_pandemic_release_date` | 1 for releases in the core COVID period (2020-2022). |
+
+</details>
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Author
+
+Raiyan Razi Rahman ([@rrraiyan](https://github.com/rrraiyan))
