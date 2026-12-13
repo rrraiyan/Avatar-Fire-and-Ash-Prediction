@@ -55,6 +55,8 @@ jupyter notebook Avatar_3_Prediction_Model.ipynb
 macOS / Linux:
 
 ```bash
+# macOS only: LightGBM needs the OpenMP library from Homebrew (skip this line on Linux)
+brew install libomp
 git clone https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction.git
 cd Avatar-Fire-and-Ash-Prediction
 python3.12 -m venv .venv
