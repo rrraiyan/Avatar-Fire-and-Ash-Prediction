@@ -80,7 +80,7 @@ jupyter nbconvert --to notebook --execute --TagRemovePreprocessor.enabled=True -
 python -c "import json; print([s['final_dollars'] for s in json.load(open('final_ebm_avatar/avatar3_prediction.json'))['scenarios'] if s['theater_count'] == 3800])"
 ```
 
-It should print `[181669786.06...]`. On Apple Silicon Macs the forecast comes out about 0.4% higher (for example $214.8M instead of $213.9M for the base case); Windows and Linux match the saved values to the cent. The CI workflow in `.github/workflows/ci.yml` runs the same steps on Linux, Windows and macOS.
+It should print `[181669786.06...]`. On Apple Silicon Macs the forecasts come out 0.3% to 0.4% higher ($182.2M instead of $181.7M at 3,800 theaters); Windows and Linux match the saved values to the cent. The CI workflow in `.github/workflows/ci.yml` runs the same steps on Linux, Windows and macOS.
 
 ## Project structure
 

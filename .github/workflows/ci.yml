@@ -62,7 +62,7 @@ jobs:
               "base case (4,000 theaters)": (pred["base_case_prediction"], 213_949_092),
               "3,800 theaters": (by_theaters[3800], 181_669_786),
           }
-          # Apple Silicon trains a slightly different model (floating-point differences), about 0.4% higher.
+          # Apple Silicon trains a slightly different model (floating-point differences), 0.3% to 0.4% higher.
           system = os.environ["RUNNER_OS"]
           tolerance = 0.01 if system == "macOS" else 0.001
           gaps = {}
