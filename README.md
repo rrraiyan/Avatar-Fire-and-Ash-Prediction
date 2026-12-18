@@ -85,7 +85,7 @@ It should print `[181669786.06...]`. On Apple Silicon Macs the forecasts come ou
 ## Project structure
 
 ```
-Avatar_3 _Prediction_Dataset_Builder.ipynb   builds the dataset (optional, needs a TMDB API key)
+Avatar_3_Prediction_Dataset_Builder.ipynb    builds the dataset (optional, needs a TMDB API key)
 Avatar Fire & Ash Prediction Model/
     Avatar_3_Prediction_Model.ipynb          EDA, model comparison, tuning, forecast
     avatar_prediction_dataset.csv            12,055 films released 2000-2025 (builder output)
