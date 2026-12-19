@@ -2,7 +2,7 @@
 
 A Jupyter project that forecast the first-week (first 7 days) US domestic gross of *Avatar: Fire and Ash* before its 19 December 2025 release. It trains an Explainable Boosting Machine (EBM) on 5,478 earlier films and then corrects the result with a franchise uplift measured on *Avatar: The Way of Water*.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+[![CI](https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 ## Forecast vs actual
 
@@ -51,6 +51,8 @@ pip install -r requirements.txt
 cd "Avatar Fire & Ash Prediction Model"
 jupyter notebook Avatar_3_Prediction_Model.ipynb
 ```
+
+If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
 
 macOS / Linux:
 
