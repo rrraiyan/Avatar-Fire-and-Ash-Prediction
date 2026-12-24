@@ -52,6 +52,8 @@ cd "Avatar Fire & Ash Prediction Model"
 jupyter notebook Avatar_3_Prediction_Model.ipynb
 ```
 
+`py` is the Python launcher that comes with the [python.org installer](https://www.python.org/downloads/windows/). If PowerShell says `py` is not recognized, install Python 3.12 from there, or replace `py -3.12` with the full path to your Python 3.12 `python.exe`.
+
 If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
 
 macOS / Linux:
@@ -74,15 +76,16 @@ Start Jupyter from inside `Avatar Fire & Ash Prediction Model/`, because the not
 
 ### Quick check
 
-The long cells (35, 40, 41, 43, 44 and 45) are tagged `slow`. This skips them, trains the final EBM with the tuned settings and writes the forecast, in about a minute:
+The long cells (35, 40, 41, 43, 44 and 45) are tagged `slow`. This skips them, trains the final EBM with the tuned settings and writes the forecast, in under a minute to about three minutes, depending on the machine. The first command deletes the saved results, so the check reads the files this run writes, not the committed ones (the CI workflow does the same).
 
 ```bash
 cd "Avatar Fire & Ash Prediction Model"
+rm -f final_ebm_avatar/*.json final_ebm_avatar/ebm_final.joblib    # PowerShell: Remove-Item final_ebm_avatar\*.json, final_ebm_avatar\ebm_final.joblib
 jupyter nbconvert --to notebook --execute --TagRemovePreprocessor.enabled=True --TagRemovePreprocessor.remove_cell_tags=slow --ExecutePreprocessor.kernel_name=python3 --ExecutePreprocessor.timeout=900 --output-dir ../_ci Avatar_3_Prediction_Model.ipynb
 python -c "import json; print([s['final_dollars'] for s in json.load(open('final_ebm_avatar/avatar3_prediction.json'))['scenarios'] if s['theater_count'] == 3800])"
 ```
 
-It should print `[181669786.06...]`. On Apple Silicon Macs the forecasts come out 0.3% to 0.4% higher ($182.2M instead of $181.7M at 3,800 theaters); Windows and Linux match the saved values to the cent. The CI workflow in `.github/workflows/ci.yml` runs the same steps on Linux, Windows and macOS.
+It should print `[181669786.06...]`. `git checkout -- final_ebm_avatar` puts the committed files back afterwards. On Windows the run can print `KeyError` messages about temporary folders; they do not affect the result. On Apple Silicon Macs the forecasts come out 0.3% to 0.4% higher ($182.2M instead of $181.7M at 3,800 theaters); Windows and Linux match the saved values to the cent. The CI workflow in `.github/workflows/ci.yml` runs the same steps on Linux, Windows and macOS.
 
 ## Project structure
 
