@@ -13,7 +13,7 @@ A Jupyter project that forecast the first-week (first 7 days) US domestic gross 
 | | First-week US domestic gross |
 | :--- | ---: |
 | Forecast (3,800 theaters) | $181,669,786 |
-| Actual, 19-25 Dec 2025, 3,800 theaters ([The Numbers](https://www.the-numbers.com/movie/Avatar-Fire-and-Ash-(2025))) | $153,827,123 |
+| Actual, 19-25 Dec 2025, 3,800 theaters ([Box Office Mojo](https://www.boxofficemojo.com/weekly/2025W51/)) | $153,827,123 |
 | Difference | +$27,842,663 (18.1% high) |
 
 The actual figure excludes a separate preview gross on 18 December. Because the theater count was not known in advance, the notebook ran several theater-count scenarios; the one above matches the count the film opened on. The notebook's pre-release base case assumed 4,000 theaters and forecast $213,949,092, 39.1% above the actual.
@@ -99,7 +99,19 @@ Avatar Fire & Ash Prediction Model/
     Avatar_3_Prediction_Model.ipynb          EDA, model comparison, tuning, forecast
     avatar_prediction_dataset.csv            12,055 films released 2000-2025 (builder output)
     final_ebm_avatar/                        saved EBM, metadata, uplift ratio and forecast
+docs/                                        interactive dashboard, served by GitHub Pages
+    index.html                               open in a browser to view the dashboard locally
+    data/                                    forecasts and test scores the dashboard reads
+build_dashboard.py                           exports the notebook's results to docs/data/
+compare_models.py                            forecasts Avatar with every model, for the model picker
 requirements.txt
+```
+
+To refresh the dashboard, run all cells of the model notebook and save it, then run these from the repository root:
+
+```bash
+python build_dashboard.py
+python compare_models.py
 ```
 
 The builder notebook is only needed to refresh the data. It reads a TMDB API key from the `TMDB_API_KEY` environment variable and also needs `requests`, `beautifulsoup4`, `cloudscraper`, `pandas-datareader` and `holidays`, which are not in `requirements.txt`.
