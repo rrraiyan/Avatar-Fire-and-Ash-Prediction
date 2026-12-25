@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avatar: Fire and Ash box office forecast | Raiyan Razi Rahman</title>
+<meta name="description" content="A machine learning forecast of Avatar: Fire and Ash's first week in theaters, made four days before release, and the engineering decisions behind it.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@800;900&family=Cabin:wght@400;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap nav">
+  <a class="name" href="https://rrraiyan.github.io/">Raiyan Razi Rahman</a>
+  <div role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-forecast" aria-controls="forecast">The forecast</button>
+    <button role="tab" id="tab-built" aria-controls="built">How I built it</button>
+    <button role="tab" id="tab-data" aria-controls="data">The data</button>
+  </div>
+</header>
+
+<main id="main">
+<div role="tabpanel" id="forecast" aria-labelledby="tab-forecast">
+
+  <section class="room">
+    <div class="wrap hall">
+      <div>
+        <div class="marquee"><div class="letters">
+          <h1 class="row">Avatar Fire and Ash</h1>
+          <p class="row"><span>I predicted</span><span class="said" id="hero-said"></span></p>
+          <p class="row"><span>It made</span><span id="hero-made"></span></p>
+          <p class="at" id="hero-at" aria-live="polite"></p>
+        </div></div>
+        <div class="seats" id="seats" role="img"></div>
+      </div>
+      <div class="side">
+        <p>Four days before release, I forecast the film's first week in US and Canadian theaters. The theater count wasn't published yet, so I forecast three, with 4,000 as my main case.</p>
+        <fieldset class="chips" id="hero-size"></fieldset>
+        <p id="hero-text" aria-live="polite"></p>
+        <div class="key">
+          <p class="made"><b id="key-made"></b>What it made</p>
+          <p class="fore"><b id="key-said"></b>What I predicted</p>
+          <p class="note">Each seat is $1 million. Gold seats were filled. Red ones I expected to fill.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block" id="correction">
+    <h2>How the last Avatar film moved my forecast by <span id="moved"></span></h2>
+    <ol class="strip"></ol>
+    <div class="frame">
+      <p class="big" aria-live="polite"></p>
+      <div class="say"><p class="text"></p><p class="calc"></p></div>
+      <div class="show"></div>
+    </div>
+    <details><summary>See the math</summary><p id="math"></p></details>
+  </section>
+
+  <section class="wrap block" id="analyzed">
+    <h2>From <span id="collected"></span> films to one number</h2>
+    <ol class="strip tall"></ol>
+    <div class="frame">
+      <p class="big" aria-live="polite"></p>
+      <div class="say"><p class="text"></p></div>
+      <div class="show"></div>
+    </div>
+    <details><summary>Design decisions</summary><p class="deep"></p></details>
+  </section>
+
+  <section class="wrap block" id="pick">
+    <h2>Now you pick the model</h2>
+    <div class="judge">
+      <fieldset class="chips" id="test"></fieldset>
+      <fieldset class="chips" id="metric"></fieldset>
+    </div>
+    <p class="note" id="test-text"></p>
+    <div class="booth">
+      <div>
+        <div class="marquee"><div class="letters">
+          <p class="row" id="pick-name"></p>
+          <p class="row"><span>Predicted</span><span class="said" id="pick-said"></span></p>
+          <p class="row"><span>It made</span><span id="pick-made"></span></p>
+        </div></div>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <div class="dials">
+          <fieldset class="chips" id="pick-size"></fieldset>
+          <label class="switch"><input type="checkbox" id="fix" checked><span></span>Use the Avatar uplift</label>
+        </div>
+      </div>
+      <fieldset id="models"><legend id="models-legend"></legend><div class="rows" id="rows"></div></fieldset>
+    </div>
+    <details><summary>How these forecasts were made</summary>
+      <p>Every model learned from the same films with The Way of Water left out, then got its own uplift from its own miss on that film. I published the EBM forecast before release and ran the others afterwards on the same data, which stops on December 3, 2025. EBM uses its tuned settings here. The others use their default settings, and all the test scores come from default settings too.</p>
+    </details>
+  </section>
+</div>
+
+<div role="tabpanel" id="built" aria-labelledby="tab-built" hidden>
+  <section class="wrap block" id="decisions">
+    <h2>Six decisions behind the forecast</h2>
+    <ol class="strip many"></ol>
+    <div class="frame">
+      <p class="big" aria-live="polite"></p>
+      <div class="say"><dl class="why"></dl></div>
+      <div class="show"></div>
+    </div>
+    <details><summary>How it's implemented</summary><p class="deep"></p></details>
+  </section>
+
+  <section class="wrap block" id="listens">
+    <h2>What the forecast listens to</h2>
+    <div class="frame one"><ul class="heard" id="heard"></ul></div>
+    <details><summary>How influence is measured</summary><p>Each bar is the average absolute contribution of a term on the log scale, across the training films. The model has <span id="terms"></span>, and these are the eight largest.</p></details>
+  </section>
+  <p class="wrap onward"><a href="https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction/blob/main/Avatar%20Fire%20%26%20Ash%20Prediction%20Model/Avatar_3_Prediction_Model.ipynb">Read the model notebook</a></p>
+</div>
+
+<div role="tabpanel" id="data" aria-labelledby="tab-data" hidden>
+  <section class="wrap block" id="pipeline">
+    <h2>Six tables, joined into one row per film</h2>
+    <ol class="strip tables" id="tables"></ol>
+    <div class="frame one joined">
+      <p id="join-text"></p>
+      <dl class="stub" id="stub"></dl>
+    </div>
+    <details><summary>Design decisions</summary><dl class="notes" id="table-notes"></dl></details>
+  </section>
+
+  <section class="wrap block" id="scraper">
+    <h2>A scraper built for long runs</h2>
+    <p class="intro">Collecting this many films takes hours, and websites slow down or fail along the way. The scraper expects that.</p>
+    <ul class="strip still">
+      <li><b>Sets its own pace</b>It speeds up while pages load well and slows down when a site struggles.</li>
+      <li><b>Knows when to stop</b>If errors pile up, every worker pauses together, then tests the site before carrying on.</li>
+      <li><b>Tries again</b>A failed page gets a longer wait before each new attempt. Pages that keep failing go on a list.</li>
+      <li><b>Picks up where it left off</b>Finished films are saved and skipped, so a crash doesn't mean starting over.</li>
+      <li><b>Works in parallel</b>Several films are collected at once, with fewer workers where a site needs a gentler pace.</li>
+    </ul>
+    <details><summary>Design decisions</summary><p>The delay adapts between 0.8 and 10 seconds from the success rate of the last 20 responses. A shared circuit breaker opens at 10 failures, waits 300 seconds, lets test requests through and closes after 5 successes. Retries use exponential backoff with jitter, starting at 10 seconds and capped at 2 minutes. Checkpoints are written to a temporary file and then renamed. Box office pages get 5 workers, cast and studio history get 20.</p></details>
+  </section>
+
+  <section class="wrap block" id="leaks">
+    <h2>Keeping the future out</h2>
+    <p class="intro">If a model sees anything from after opening day, its test scores look better than its forecasts will be. This is where I drew the line.</p>
+    <div class="frame one">
+      <div class="cut">
+        <div><h3>Known before opening day</h3><p>The model may use it</p><ul><li>Opening theaters, budget and runtime</li><li>Cast, crew and studio</li><li>The director's earlier films</li><li>How earlier films in the franchise opened</li></ul></div>
+        <p class="day"><span>Opening day</span></p>
+        <div class="later"><h3>Known only afterwards</h3><p>Kept out of training</p><ul><li>The film's opening weekend</li><li>Its total gross</li><li>Anything the director made later</li><li>Films from the year being tested, or after it</li></ul></div>
+      </div>
+    </div>
+    <details><summary>Design decisions</summary><dl class="notes">
+      <dt>Outcome columns</dt><dd>Opening weekend and every other version of the gross are dropped before training.</dd>
+      <dt>Track records</dt><dd>Director, cast and franchise histories are rebuilt for each film from earlier releases only.</dd>
+      <dt>Validation</dt><dd>Every test trains on earlier films and predicts later ones. Imputing and scaling are fitted inside each training window.</dd>
+      <dt>The Way of Water</dt><dd>Left out of the final training set, so the uplift is measured on a film the model never saw.</dd>
+    </dl></details>
+  </section>
+
+  <section class="wrap block" id="collected-inputs">
+    <h2>What I collected and why</h2>
+    <ol class="strip many"></ol>
+    <div class="frame">
+      <p class="big" aria-live="polite"></p>
+      <div class="say"><p class="text"></p></div>
+      <div class="show"></div>
+    </div>
+    <details><summary>Design decisions</summary><p class="deep"></p></details>
+  </section>
+  <p class="wrap onward"><a href="https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction/blob/main/Avatar_3_Prediction_Dataset_Builder.ipynb">Read the scraper code</a></p>
+</div>
+</main>
+
+<footer class="wrap">
+  <p>Built by <a href="https://rrraiyan.github.io/">Raiyan Razi Rahman</a>. The code is on <a href="https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction">GitHub</a>.</p>
+  <p>Film details from TMDB. Box office from Box Office Mojo, including the <a href="https://www.boxofficemojo.com/weekly/2025W51/">actual first week</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+</footer>
+<script src="data/results.js"></script>
+<script src="data/compare.js"></script>
+<script src="js/content.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

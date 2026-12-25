@@ -4,6 +4,10 @@ A Jupyter project that forecast the first-week (first 7 days) US domestic gross 
 
 [![CI](https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/rrraiyan/Avatar-Fire-and-Ash-Prediction/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
+[![The interactive dashboard: the forecast of $181.7M beside the $153.8M the film made, and the model picker comparing ten models and an ensemble](docs/dashboard-preview.png)](https://rrraiyan.github.io/Avatar-Fire-and-Ash-Prediction/)
+
+**[Explore the interactive dashboard](https://rrraiyan.github.io/Avatar-Fire-and-Ash-Prediction/)** to see my forecast next to the film's actual first week, then swap in any of ten models or an ensemble and watch the prediction change. The site runs in your browser and walks you through the dataset engineering and design decisions behind the forecast.
+
 ## Forecast vs actual
 
 | | First-week US domestic gross |
